@@ -38,11 +38,19 @@ class Settings
     /** How many days back the kitchen may add/cancel orders for employees; 0 = no limit (admin is never limited). */
     public const KITCHEN_DAYS_BACK = 'kitchen_days_back';
 
+    /** Orders for Saturday/Sunday close on the last working day before (Friday) at the slot's time. */
+    public const WEEKEND_CUTOFF_FRIDAY = 'weekend_cutoff_friday';
+
+    /** Extra non-working dates (Y-m-d list): their orders close on the last working day before them. */
+    public const NON_WORKING_DATES = 'non_working_dates';
+
     public const DEFAULTS = [
         self::ORDERING_HORIZON_DAYS => 14,
         self::MAX_EXTRA_PER_SLOT => null, // null = unlimited (Roman 2026-11-09: extras are unlimited at 6 € each)
         self::COMPANY_NAME => null,
         self::KITCHEN_DAYS_BACK => 0,
+        self::WEEKEND_CUTOFF_FRIDAY => true,
+        self::NON_WORKING_DATES => [],
         self::ATTENDANCE_ONE_MEAL_SECONDS => 4 * 3600,
         self::ATTENDANCE_TWO_MEALS_SECONDS => 10 * 3600,
     ];
@@ -103,6 +111,19 @@ class Settings
     public function kitchenDaysBack(): int
     {
         return max(0, (int) $this->get(self::KITCHEN_DAYS_BACK));
+    }
+
+    public function weekendCutoffFriday(): bool
+    {
+        return (bool) $this->get(self::WEEKEND_CUTOFF_FRIDAY);
+    }
+
+    /** @return list<string> Y-m-d */
+    public function nonWorkingDates(): array
+    {
+        $dates = $this->get(self::NON_WORKING_DATES);
+
+        return is_array($dates) ? array_values(array_filter($dates, fn ($d) => is_string($d) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $d))) : [];
     }
 
     public function maxExtraPerSlot(): ?int

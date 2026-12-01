@@ -21,12 +21,40 @@ class SheetReader
 {
     public const MAX_ROWS = 5000;
 
+    /** Header cells of the last file read, as text (for "Nerozpoznané stĺpce …" messages). @var list<string> */
+    private array $headers = [];
+
+    /** @return list<string> header cells of the last file read, as written (empty cells skipped) */
+    public function headers(): array
+    {
+        return $this->headers;
+    }
+
+    /**
+     * Any cell as text, never throws: date → Y-m-d (Y-m-d H:i when it has a time),
+     * whole numbers without ".0", bool → 1/0, null → ''. Used for header cells, which in a
+     * hand-made XLSX can be dates (a weekly layout with the date above each day) or numbers.
+     */
+    public static function cellText(mixed $value): string
+    {
+        return match (true) {
+            $value === null => '',
+            $value instanceof DateTimeInterface => $value->format('H:i:s') === '00:00:00' ? $value->format('Y-m-d') : $value->format('Y-m-d H:i'),
+            is_bool($value) => $value ? '1' : '0',
+            is_float($value) && is_finite($value) && floor($value) == $value && abs($value) < 1e15 => (string) (int) $value,
+            is_scalar($value) => (string) $value,
+            $value instanceof \Stringable => (string) $value,
+            default => '',
+        };
+    }
+
     /**
      * @return list<array{line: int, values: array<string, string|DateTimeInterface|null>}>
      */
     public function read(string $path, ?string $originalName = null): array
     {
         $ext = strtolower(pathinfo($originalName ?? $path, PATHINFO_EXTENSION));
+        $this->headers = [];
 
         return match ($ext) {
             'xlsx' => $this->readXlsx($path),
@@ -100,7 +128,9 @@ class SheetReader
                 if (collect($cells)->filter(fn ($v) => $v !== null && $v !== '')->isEmpty()) {
                     continue; // leading empty rows
                 }
-                $headers = array_map(fn ($h) => self::normalizeHeader((string) $h), $cells);
+                $labels = array_map(fn ($h) => trim(self::cellText($h)), $cells);
+                $this->headers = array_values(array_filter($labels, fn ($h) => $h !== ''));
+                $headers = array_map(fn ($h) => self::normalizeHeader($h), $labels);
 
                 continue;
             }
@@ -113,7 +143,7 @@ class SheetReader
             foreach ($headers as $i => $h) {
                 if ($h !== '') {
                     $v = $cells[$i] ?? null;
-                    $values[$h] = $v instanceof DateTimeInterface ? $v : ($v === null ? null : (is_float($v) && floor($v) == $v ? (string) (int) $v : (string) $v));
+                    $values[$h] = $v instanceof DateTimeInterface || $v === null ? $v : self::cellText($v);
                 }
             }
             $result[] = ['line' => $line, 'values' => $values];

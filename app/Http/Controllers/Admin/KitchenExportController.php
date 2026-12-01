@@ -8,6 +8,7 @@ use App\Domain\Kitchen\WeeklyMenu;
 use App\Http\Controllers\Controller;
 use App\Models\MealSlot;
 use App\Support\LocalTime;
+use Carbon\CarbonImmutable;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Http\Request;
@@ -26,6 +27,43 @@ class KitchenExportController extends Controller
             'printedAt' => LocalTime::now()->format('j. n. Y H:i'),
             'autoPrint' => $request->boolean('tlac'),
         ])->header('Cache-Control', 'no-store, private');
+    }
+
+    /**
+     * Several days in one go, every active meal on its own page — e.g. Friday + the weekend
+     * (orders for Saturday/Sunday close on Friday, nobody prints on the weekend).
+     *   /admin/kuchyna/tlac-viac?od=2026-12-04&do=2026-12-06   (at most 7 days)
+     */
+    public function printRange(Request $request): Response
+    {
+        $from = $this->dateParam($request->query('od')) ?? LocalTime::today();
+        $to = $this->dateParam($request->query('do')) ?? $from;
+        if ($to->lt($from)) {
+            [$from, $to] = [$to, $from];
+        }
+        $to = $to->min($from->addDays(6));
+
+        $sheets = [];
+        $slots = MealSlot::query()->active()->ordered()->get();
+        for ($day = $from; $day->lte($to); $day = $day->addDay()) {
+            foreach ($slots as $slot) {
+                $sheets[] = DailyOverview::for($day, $slot);
+            }
+        }
+
+        return response()->view('kitchen.print-range', [
+            'sheets' => $sheets,
+            'from' => $from,
+            'to' => $to,
+            'printedAt' => LocalTime::now()->format('j. n. Y H:i'),
+            'autoPrint' => $request->boolean('tlac'),
+        ])->header('Cache-Control', 'no-store, private');
+    }
+
+    private function dateParam(mixed $value): ?CarbonImmutable
+    {
+        return is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) && checkdate((int) substr($value, 5, 2), (int) substr($value, 8, 2), (int) substr($value, 0, 4))
+            ? LocalTime::date($value) : null;
     }
 
     public function pdf(Request $request): Response

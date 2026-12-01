@@ -138,7 +138,7 @@ class FinalTicketImport
     {
         foreach ($aliases as $alias) {
             if (array_key_exists($alias, $values)) {
-                return $values[$alias];
+                return SheetReader::cellText($values[$alias]); // a date cell must not crash the import
             }
         }
 

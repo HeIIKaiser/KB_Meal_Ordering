@@ -7,6 +7,7 @@ use App\Domain\Ordering\Actor;
 use App\Domain\Ordering\OrderService;
 use App\Domain\Ordering\SlotLockService;
 use App\Domain\Ordering\SlotState;
+use App\Domain\Ordering\WorkingDays;
 use App\Enums\NavGroup;
 use App\Enums\Role;
 use App\Filament\Resources\Orders\OrderResource;
@@ -15,6 +16,7 @@ use App\Models\Order;
 use App\Support\LocalTime;
 use App\Support\Money;
 use BackedEnum;
+use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -161,8 +163,29 @@ class KitchenDay extends Page
             'live' => $o->date->gte(LocalTime::today()),
             'canLock' => static::canLock() && $o->availability->state !== SlotState::Closed,
             'canOrder' => static::canOrder(),
+            'rangePrint' => static::rangePrint($o->date),
             'query' => ['datum' => $o->date->toDateString(), 'jedlo' => $o->slot->code],
         ];
+    }
+
+    /**
+     * On the last working day before non-working days (normally Friday): one print with this
+     * day and the following non-working days, every meal on its own page.
+     *
+     * @return array{label: string, url: string}|null
+     */
+    public static function rangePrint(CarbonImmutable $date): ?array
+    {
+        $after = app(WorkingDays::class)->nonWorkingDaysAfter($date);
+        if ($after === []) {
+            return null;
+        }
+        $last = end($after);
+        $label = $date->isFriday() && count($after) === 2 && $last->isSunday()
+            ? 'Tlačiť piatok až nedeľa'
+            : 'Tlačiť '.$date->format('j. n.').' – '.$last->format('j. n.');
+
+        return ['label' => $label, 'url' => route('kitchen.print-range', ['od' => $date->toDateString(), 'do' => $last->toDateString(), 'tlac' => 1])];
     }
 
     private function normalize(): void

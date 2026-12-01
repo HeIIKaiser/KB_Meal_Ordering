@@ -58,6 +58,14 @@ na dnes a zajtra; kliknutím sa otvorí príslušný prehľad.
 
 Ak tlačíte pred uzávierkou, v hlavičke je upozornenie „Objednávky ešte otvorené do …“.
 
+### Pred víkendom: Tlačiť piatok až nedeľa
+
+Objednávky na sobotu a nedeľu sa uzatvárajú v piatok (v rovnakom čase ako piatkové), aby sa dali všetky zoznamy
+vytlačiť pred víkendom. V piatkovom dennom prehľade je tlačidlo **Tlačiť piatok až nedeľa** — vytlačí naraz obed
+aj večeru na piatok, sobotu a nedeľu, **každý zoznam na samostatnej strane**. Pred sviatkami (nepracovné dni
+z nastavení) sa tlačidlo zobrazí v posledný pracovný deň pred nimi, napr. *Tlačiť 23. 12. – 27. 12.*
+Ak niekto po uzávierke volá, kuchyňa ho pridá cez *Pridať objednávku* (s dôvodom).
+
 ### Uzamknúť / Odomknúť
 
 - **Uzamknúť** — zamestnanci od tej chvíle nemôžu na tento deň a jedlo objednávať ani rušiť
@@ -198,6 +206,8 @@ Tlačte na šírku.
 - Postup: vybrať súbor → **Načítať a skontrolovať** → skontrolovať zoznam (nové / zmena / bez zmeny, chybné riadky
   s číslom riadku) → **Uložiť jedálny lístok**. Potom sa otvorí týždeň v tabuľke na kontrolu.
 - Súbor môže byť XLSX alebo CSV. Funguje aj starší formát (jeden riadok na jedlo: `datum, jedlo, cislo_menu, nazov, alergeny`).
+- Vlastná tabuľka s **dátumami v prvom riadku** (deň vedľa dňa) zatiaľ nie je podporovaná — import ukáže, čo našiel
+  v prvom riadku („Nerozpoznané stĺpce (v súbore: 2026-11-23, …)“). Použite šablónu (jeden riadok = jeden deň).
 
 ## Uzavreté dni (administrátor)
 
@@ -219,6 +229,10 @@ ponechajú cenu, za ktorú boli objednané. Cenu, ktorá už platí, nemožno me
   zmestí sa asi 12 znakov) a **Názov firmy** (prístupové listy, prihlasovacia stránka).
   **Kuchyňa: najviac dní dozadu** — koľko dní dozadu môže kuchyňa pridávať a rušiť objednávky za zamestnancov
   (0 = bez obmedzenia, predvolené). Administrátor obmedzený nie je.
+  **Víkendové objednávky uzatvárať v piatok** (zapnuté) — jedlá na sobotu a nedeľu sa objednávajú do piatku
+  v obvyklom čase. **Ďalšie nepracovné dni** — jeden dátum alebo rozsah na riadok (napr. `24.12.2026–26.12.2026`,
+  `6.1.2027`): jedlá sa v tie dni podávajú, ale objednávky na ne sa uzavrú v posledný pracovný deň pred nimi
+  (sviatok v pondelok → v piatok). Ak sa v daný deň nevarí vôbec, použite *Uzavreté dni*.
 
 **Ako sa určuje cena:** každý deň je prvý obed a prvá večera zamestnanca sú **zamestnanecká strava** za 1,50 €, každé ďalšie jedlo
 je **dokupovaná strava** za 6,00 €. Aplikácia nevie, či mal zamestnanec 8- alebo 12-hodinovú smenu (pri 8 h má nárok len na jednu
@@ -495,8 +509,12 @@ uzamknutia, nastavenia) vrátane dôvodu opravy. Detail záznamu ukáže hodnoty
 - Ťuknete na iné jedlo, keď už máte objednané → *Zmeniť na …* (vymení jedlo) alebo
   *Dokúpiť ďalšie jedlo za 6,00 €* (jedlo navyše).
 - **Polievka** sa podáva ku každému obedu, neobjednáva sa.
-- Objednávať a rušiť sa dá do uzávierky (obed do 9:00, večera do 14:00 v ten istý deň — ak nie je určené
-  inak; čas vidíte pri jedle: *otvorené do …*). Potom je jedlo *uzamknuté*; zmenu urobí už len administrátor.
+- Objednávať a rušiť sa dá do uzávierky (čas vidíte pri jedle: *otvorené do 7:30*). Potom je jedlo *uzamknuté*;
+  zmenu urobí už len kuchyňa alebo administrátor.
+- **Víkend sa objednáva do piatku:** obed a večera na sobotu a nedeľu sa dajú objednať len do piatku, v rovnakom čase
+  ako piatkové (napr. *objednávky do piatku 4. 12. 7:30*). V pásiku dní je pri sobote a nedeli značka **do Pi**
+  a nad jedlami daného dňa upozornenie. Rovnako pri sviatkoch a iných nepracovných dňoch (napr. Vianoce) —
+  objednávky sa uzavrú v posledný pracovný deň pred nimi.
 
 ## Cena
 

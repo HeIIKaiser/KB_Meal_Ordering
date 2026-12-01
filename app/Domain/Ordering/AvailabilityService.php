@@ -21,15 +21,27 @@ use Illuminate\Support\Collection;
  */
 class AvailabilityService
 {
-    public function __construct(private Settings $settings) {}
+    public function __construct(private Settings $settings, private WorkingDays $workingDays) {}
 
     /**
      * The automatic cutoff instant for a slot on a date, in local time:
      * (date − cutoff_days_before) at cutoff_time. Ordering is allowed strictly before it.
+     *
+     * Meals on a non-working day (Saturday/Sunday, extra dates from the settings) close on the
+     * last working day before them at the same time — Saturday lunch and Sunday dinner both
+     * close on Friday (Roman 2026-12-01). If the normal cutoff is earlier still, it stays.
+     * Built from the local date + local time, so it is correct across DST changes.
      */
     public function cutoffAt(DateTimeInterface|string $date, MealSlot $slot): CarbonImmutable
     {
-        $day = LocalTime::date($date)->subDays($slot->cutoff_days_before);
+        $meal = LocalTime::date($date);
+        $day = $meal->subDays($slot->cutoff_days_before);
+        if ($this->workingDays->isNonWorking($meal)) {
+            $last = $this->workingDays->lastWorkingDayBefore($meal);
+            if ($last->lt($day)) {
+                $day = $last;
+            }
+        }
 
         return CarbonImmutable::parse($day->format('Y-m-d').' '.$slot->cutoff_time, LocalTime::zone());
     }

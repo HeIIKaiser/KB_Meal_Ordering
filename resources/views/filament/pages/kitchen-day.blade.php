@@ -50,6 +50,9 @@
 
                 <div class="flex flex-wrap gap-2">
                     <x-filament::button tag="a" icon="heroicon-m-printer" target="_blank" :href="route('kitchen.print', [...$query, 'tlac' => 1])">Tlačiť</x-filament::button>
+                    @if ($rangePrint)
+                        <x-filament::button tag="a" icon="heroicon-m-printer" color="warning" target="_blank" :href="$rangePrint['url']">{{ $rangePrint['label'] }}</x-filament::button>
+                    @endif
                     <x-filament::button tag="a" color="gray" icon="heroicon-m-document" target="_blank" :href="route('kitchen.pdf', $query)">PDF</x-filament::button>
                     <x-filament::button tag="a" color="gray" icon="heroicon-m-table-cells" :href="route('kitchen.xlsx', $query)">Excel</x-filament::button>
                     @if ($canLock)

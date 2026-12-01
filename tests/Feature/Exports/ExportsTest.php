@@ -3,6 +3,7 @@
 use App\Domain\Exports\MonthlyData;
 use App\Domain\Exports\MonthlyMatrixXlsx;
 use App\Domain\Ordering\Actor;
+use App\Domain\Ordering\AvailabilityService;
 use App\Domain\Ordering\OrderService;
 use App\Enums\Role;
 use App\Models\Employee;
@@ -15,10 +16,10 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use OpenSpout\Reader\XLSX\Reader;
 
-/** Place an order as if it happened at 07:00 on the meal day (before cutoff). */
+/** Place an order as if it happened an hour before the cutoff (weekend meals: on Friday). */
 function orderOn(Employee $e, string $date, MealSlot $slot, bool $extra = false, int $option = 0): Order
 {
-    travelToLocal("$date 07:00:00");
+    test()->travelTo(app(AvailabilityService::class)->cutoffAt($date, $slot)->subHour());
     $menu = Menu::query()->where('date', $date)->where('meal_slot_id', $slot->id)->first();
     $items = $menu ? $menu->items()->get() : menuItems($date, $slot, 2);
 
@@ -194,10 +195,10 @@ describe('download routes', function () {
         expect([$first[0], $first[1], $first[2], $first[3], $first[8], $first[9], $first[10], $first[13]])
             ->toBe(['2026-11-02', 'obed', '0123', 'Novák', 'zamestnanecka', '1,50', 'aktivna', 'sám'])
             ->and($first[14])->toBe('denny')
-            ->and($first[11])->toBe('2026-11-02 07:00:00'); // local time
+            ->and($first[11])->toBe('2026-11-02 08:00:00'); // local time (an hour before the 09:00 cutoff)
 
         $cancelled = collect($lines)->first(fn ($l) => $l[10] === 'zrusena');
-        expect($cancelled[0])->toBe('2026-11-03')->and($cancelled[12])->toBe('2026-11-03 07:00:00');
+        expect($cancelled[0])->toBe('2026-11-03')->and($cancelled[12])->toBe('2026-11-03 08:00:00');
 
         expect(collect($lines)->first(fn ($l) => $l[2] === '3000')[13])->toBe('Roman');
     });

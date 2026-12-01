@@ -360,3 +360,15 @@ Spec `docs/CATEGORIES.md`.
 - Tests: `tests/Feature/Kitchen/KitchenOrdersTest.php` (11 tests); two older tests updated to the new rule.
 - Deploy: `bash deploy/update.sh` (no migration).
 
+### Weekend cutoff on Friday; safe import headers (2026-12-01)
+
+- `AvailabilityService::cutoffAt()`: meals on Saturday/Sunday and extra non-working dates close on the last working
+  day before them at the slot's time (setting on by default; dates/ranges in *Nastavenia → Objednávanie*).
+- Employee screen: „objednávky do piatku 4. 12. 7:30“, „do Pi“ in the week strip, note above the day.
+- Kitchen: *Tlačiť piatok až nedeľa* — all meals of Fri–Sun, each list on its own page.
+- Import: header/data cells converted safely (dates, numbers); a dates-in-header layout gets the normal
+  „Nerozpoznané stĺpce“ message. OPEN: kitchen's own weekly file sample.
+- Tests: `tests/Feature/Domain/WeekendCutoffTest.php` (12), `tests/Feature/Admin/ImportHeaderCellsTest.php` (6);
+  DST tests run with the weekend rule off, the exports helper orders before the real cutoff.
+- Deploy: `bash deploy/update.sh` (no migration).
+

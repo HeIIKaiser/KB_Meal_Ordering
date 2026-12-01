@@ -51,6 +51,18 @@ class MenuImport
     }
 
     /** Template: the weekly layout, next Monday–Friday (CSV, UTF-8 with BOM for Excel). */
+    /** " (v súbore: 2026-11-23, 2026-11-24, …)" – what the first row actually contains. */
+    private function foundHeaders(): string
+    {
+        $found = $this->reader->headers();
+        if ($found === []) {
+            return '';
+        }
+        $shown = array_map(fn ($h) => mb_strimwidth($h, 0, 30, '…'), array_slice($found, 0, 6));
+
+        return ' (v súbore: '.implode(', ', $shown).(count($found) > 6 ? ', …' : '').')';
+    }
+
     public static function templateCsv(): string
     {
         $monday = LocalTime::today()->startOfWeek()->addWeek();
@@ -123,7 +135,7 @@ class MenuImport
         }
 
         if (! $headers->contains('datum') || $columns === []) {
-            throw new \RuntimeException('Nerozpoznané stĺpce. Prvý riadok musí obsahovať napr. datum, polievka, obed_1, obed_2, vecera (alebo datum, jedlo, cislo_menu, nazov, alergeny). Stiahnite si šablónu.');
+            throw new \RuntimeException('Nerozpoznané stĺpce'.$this->foundHeaders().'. Prvý riadok musí obsahovať napr. datum, polievka, obed_1, obed_2, vecera (alebo datum, jedlo, cislo_menu, nazov, alergeny) – jeden riadok = jeden deň. Stiahnite si šablónu.');
         }
 
         $valid = [];

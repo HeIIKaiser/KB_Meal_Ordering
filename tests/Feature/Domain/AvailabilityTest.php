@@ -68,6 +68,7 @@ describe('automatic cutoff', function () {
 
 describe('DST change days', function () {
     it('handles the spring change (CET→CEST) on the cutoff day', function () {
+        app(Settings::class)->set(Settings::WEEKEND_CUTOFF_FRIDAY, false); // DST is always on a Sunday
         menuItems('2026-03-29', lunch());
         $cutoff = app(AvailabilityService::class)->cutoffAt('2026-03-29', lunch());
         expect($cutoff->utc()->format('Y-m-d H:i'))->toBe('2026-03-29 07:00'); // 09:00 CEST
@@ -80,6 +81,7 @@ describe('DST change days', function () {
     });
 
     it('handles the autumn change (CEST→CET) on the cutoff day', function () {
+        app(Settings::class)->set(Settings::WEEKEND_CUTOFF_FRIDAY, false);
         menuItems('2026-10-25', lunch());
         $cutoff = app(AvailabilityService::class)->cutoffAt('2026-10-25', lunch());
         expect($cutoff->utc()->format('Y-m-d H:i'))->toBe('2026-10-25 08:00'); // 09:00 CET
