@@ -53,6 +53,12 @@
                     <span class="text-lg font-bold leading-tight">{{ $day->format('j') }}</span>
                     <span @class(['mt-0.5 h-2 w-2 rounded-full', 'bg-current' => isset($orderDays[$ymd]), 'bg-transparent' => ! isset($orderDays[$ymd])])
                           aria-label="{{ isset($orderDays[$ymd]) ? 'objednané' : '' }}"></span>
+                    {{-- weekend / non-working day: ordering closes earlier (e.g. on Friday); the line is reserved on every day so the strip stays aligned --}}
+                    @if ($early = OrderScreen::earlyCutoff($availability[$ymd] ?? [], $day))
+                        <span class="mt-0.5 text-xs font-bold leading-none" title="Objednávky {{ OrderScreen::untilText($early) }}">do {{ SlovakDate::dayShort($early) }}</span>
+                    @elseif ($hasEarly ??= collect($days)->contains(fn ($d) => OrderScreen::earlyCutoff($availability[$d->toDateString()] ?? [], $d)))
+                        <span class="mt-0.5 text-xs leading-none" aria-hidden="true">&nbsp;</span>
+                    @endif
                 </button>
             @endforeach
         </div>
@@ -83,6 +89,9 @@
                     <span class="capitalize">{{ SlovakDate::day($day) }}</span> {{ SlovakDate::dm($day) }}
                     @if ($ymd === $today) <span class="text-sm font-semibold">(dnes)</span> @endif
                 </h2>
+                @if ($early = OrderScreen::earlyCutoff($availability[$ymd] ?? [], $day))
+                    <p class="mb-2 rounded-field bg-accent-soft px-3 py-2 text-base font-semibold lg:hidden" role="note">Objednávky na tento deň {{ OrderScreen::untilText($early) }}.</p>
+                @endif
 
                 <div class="space-y-3 lg:contents">
                     @foreach ($mealSlots as $mealSlot)
@@ -96,7 +105,7 @@
                             <div class="mb-2 flex items-baseline justify-between gap-2 lg:mb-0 lg:flex-col lg:items-start lg:gap-1">
                                 <h3 class="text-xl font-bold lg:text-base">{{ $mealSlot->name }}</h3>
                                 <span @class([
-                                    'badge h-auto whitespace-nowrap rounded-full border-0 px-2.5 py-0.5 text-sm font-semibold lg:text-xs',
+                                    'badge h-auto whitespace-nowrap rounded-full border-0 px-2.5 py-0.5 text-sm font-semibold lg:whitespace-normal lg:text-xs',
                                     'bg-success-soft text-success' => $open,
                                     'bg-neutral-soft text-neutral' => ! $open,
                                 ])>{{ OrderScreen::statusLabel($a, $day) }}</span>

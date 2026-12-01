@@ -11,6 +11,9 @@ final class SlovakDate
 
     public const DAYS = [1 => 'pondelok', 2 => 'utorok', 3 => 'streda', 4 => 'štvrtok', 5 => 'piatok', 6 => 'sobota', 7 => 'nedeľa'];
 
+    /** "do piatku", "do stredy" … (genitive after "do"). */
+    public const DAYS_GENITIVE = [1 => 'pondelka', 2 => 'utorka', 3 => 'stredy', 4 => 'štvrtka', 5 => 'piatku', 6 => 'soboty', 7 => 'nedele'];
+
     public const MONTHS = [1 => 'január', 2 => 'február', 3 => 'marec', 4 => 'apríl', 5 => 'máj', 6 => 'jún', 7 => 'júl', 8 => 'august', 9 => 'september', 10 => 'október', 11 => 'november', 12 => 'december'];
 
     public static function dayShort(DateTimeInterface $d): string
@@ -24,6 +27,11 @@ final class SlovakDate
     }
 
     /** "10. 11." */
+    public static function dayGenitive(DateTimeInterface $d): string
+    {
+        return self::DAYS_GENITIVE[(int) $d->format('N')];
+    }
+
     public static function dm(DateTimeInterface $d): string
     {
         return $d->format('j').'. '.$d->format('n').'.';

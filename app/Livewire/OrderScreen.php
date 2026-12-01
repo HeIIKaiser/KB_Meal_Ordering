@@ -430,16 +430,39 @@ class OrderScreen extends Component
         $this->flash = ['type' => 'error', 'text' => $text];
     }
 
-    /** Status line under the slot name, e.g. "otvorené do 09:00". */
+    /**
+     * Status line under the slot name: "otvorené do 09:00" (cutoff the same day) or
+     * "objednávky do piatku 27. 11. 7:30" (cutoff on an earlier day, e.g. weekend meals).
+     */
     public static function statusLabel(SlotAvailability $a, CarbonImmutable $day): string
     {
         return match ($a->state) {
-            SlotState::Open => 'otvorené do '.($a->cutoffAt->isSameDay($day)
-                ? $a->cutoffAt->format('H:i')
-                : SlovakDate::dayShort($a->cutoffAt).' '.SlovakDate::dm($a->cutoffAt).' '.$a->cutoffAt->format('H:i')),
+            SlotState::Open => $a->cutoffAt->isSameDay($day)
+                ? 'otvorené do '.$a->cutoffAt->format('H:i')
+                : 'objednávky '.self::untilText($a->cutoffAt),
             SlotState::Closed => trim('uzavreté '.($a->closedDay?->note ? '– '.$a->closedDay->note : '')),
             SlotState::NoMenu => 'menu zatiaľ nie je',
             default => $a->state->label(),
         };
+    }
+
+    /** "do piatku 27. 11. 7:30" */
+    public static function untilText(CarbonImmutable $cutoff): string
+    {
+        return 'do '.SlovakDate::dayGenitive($cutoff).' '.SlovakDate::dm($cutoff).' '.$cutoff->format('G:i');
+    }
+
+    /**
+     * The earliest cutoff of the day's open slots when it falls on an EARLIER day (weekend,
+     * non-working days: "do piatku"), for the week strip and the note above the day; else null.
+     *
+     * @param  array<int, SlotAvailability>  $slots
+     */
+    public static function earlyCutoff(array $slots, CarbonImmutable $day): ?CarbonImmutable
+    {
+        return collect($slots)
+            ->filter(fn (SlotAvailability $a) => $a->state === SlotState::Open && ! $a->cutoffAt->isSameDay($day))
+            ->map(fn (SlotAvailability $a) => $a->cutoffAt)
+            ->sort()->first();
     }
 }

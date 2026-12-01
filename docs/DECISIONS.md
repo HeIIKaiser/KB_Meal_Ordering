@@ -392,6 +392,29 @@ the one who notices.
   view's date and meal) and *Zrušiť* per row (reason field); the page re-renders, so list and totals refresh. In
   *Všetky objednávky* the kitchen sees *Objednať za zamestnanca* and only *Zrušiť* in the row menu.
 
+## Design decisions — weekend cutoff on Friday; safe import headers (2026-12-01)
+
+- **Weekend orders close on Friday** (Roman): the staff who print lists and handle orders do not work on weekends.
+  `AvailabilityService::cutoffAt()` (the one place that computes cutoffs): for a meal on a **non-working day** the
+  cutoff is the **last working day before it** at the slot's normal time (Saturday lunch and Sunday dinner → Friday
+  07:30); if the normal cutoff (`cutoff_days_before`) is earlier still, it stays. Working days are unchanged. Built
+  from the local date + local time, so correct across DST. Everything (employee screen, `OrderService`, kitchen
+  view, dashboard, labels) follows without a cron.
+- **Non-working days** (`App\Domain\Ordering\WorkingDays`): Saturday/Sunday when *Víkendové objednávky uzatvárať
+  v piatok* is on (default), plus *Ďalšie nepracovné dni* (Y-m-d list, entered as dates/ranges per line). Chaining
+  over weekends: a Monday holiday closes on the previous Friday. Different from *Uzavreté dni* (no meals at all).
+- **Employee screen:** a cutoff on an earlier day reads „objednávky do piatku 4. 12. 7:30“ (genitive day name);
+  the week strip shows „do Pi“ under Saturday/Sunday while open, and the day shows a note on phones.
+- **Kitchen:** on the last working day before non-working days, *Tlačiť piatok až nedeľa* (around holidays
+  *Tlačiť 23. 12. – 27. 12.*) prints every active meal of each day on its own page (`kitchen.print-range`, max 7 days).
+- Staff add/cancel after the cutoff with a reason as before; manual locks and closed days unchanged.
+- **Import header cells:** `SheetReader::cellText()` converts any cell safely (date → `Y-m-d`, whole number → `12`,
+  null → `''`), for header cells and for the employee / final-ticket values; a weekly layout with dates in the first
+  row now gets „Nerozpoznané stĺpce (v súbore: 2026-11-23, …)“. The page had caught the exception (generic
+  „Súbor sa nepodarilo prečítať.“ + the log entry); no import ends in an exception now.
+- **OPEN — the kitchen's own weekly menu file:** they may be uploading their own layout (dates as column headers).
+  Not guessed; waiting for a sample from Roman, then it becomes an additional layout in a follow-up.
+
 ## Decisions by Roman
 
 - **2026-11-09 — Staff 2FA is optional.** Users can enable TOTP in their Filament profile; it is not enforced on first login and there are no prompts. (Brief §5 said "email + password + 2FA" — relaxed because most staff can't handle authenticator apps.)
@@ -449,3 +472,6 @@ the one who notices.
   grouping kept). See "Design decisions — access-slip print options".
 - **2026-11-26 — Kitchen orders and cancels on behalf of employees** (Roman, plan approved). Replaces the 2026-11-09
   "late orders go through an admin". See "Design decisions — kitchen orders on behalf of employees".
+- **2026-12-01 — Weekend orders close on Friday** (Roman, plan approved). Saturday/Sunday (and extra non-working
+  dates from the settings) close on the last working day before them at the slot's time; kitchen prints Fri–Sun at
+  once. Import crash on date header cells fixed. **OPEN:** sample of the kitchen's own weekly menu file.

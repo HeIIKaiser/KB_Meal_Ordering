@@ -380,7 +380,7 @@ class EmployeeImport
             $out[$field] = null;
             foreach ($aliases as $alias) {
                 if (array_key_exists($alias, $values)) {
-                    $out[$field] = $values[$alias];
+                    $out[$field] = $values[$alias] === null ? null : SheetReader::cellText($values[$alias]); // dates → text, never crash
                     $present[$field] = true;
                     break;
                 }

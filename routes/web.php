@@ -39,6 +39,7 @@ Route::get('/admin/sablona/{type}', [AdminFilesController::class, 'template'])->
 
 Route::prefix('/admin/kuchyna')->middleware('staff:kitchen,admin,payroll')->name('kitchen.')->group(function () {
     Route::get('/tlac', [KitchenExportController::class, 'print'])->name('print');
+    Route::get('/tlac-viac', [KitchenExportController::class, 'printRange'])->name('print-range');
     Route::get('/pdf', [KitchenExportController::class, 'pdf'])->name('pdf');
     Route::get('/xlsx', [KitchenExportController::class, 'xlsx'])->name('xlsx');
 });
