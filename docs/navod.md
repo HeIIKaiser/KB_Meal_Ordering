@@ -498,6 +498,11 @@ uzamknutia, nastavenia) vrátane dôvodu opravy. Detail záznamu ukáže hodnoty
    - **iPhone (Safari):** tlačidlo Zdieľať □↑ → *Pridať na plochu*.
 5. Odteraz otvárajte aplikáciu ikonou **Jedáleň**.
 
+### Tmavý režim
+
+Vpravo hore (aj na prihlasovacej stránke) je tlačidlo **mesiac / slnko**: prepína medzi svetlým a tmavým režimom.
+Kým ho nestlačíte, aplikácia sa riadi nastavením telefónu alebo počítača. Voľba sa pamätá na danom zariadení.
+
 ## Objednávanie
 
 - Hore vyberte **deň** (alebo potiahnite prstom doľava/doprava). Bodka pod dňom = máte objednané.

@@ -372,3 +372,12 @@ Spec `docs/CATEGORIES.md`.
   DST tests run with the weekend rule off, the exports helper orders before the real cutoff.
 - Deploy: `bash deploy/update.sh` (no migration).
 
+### Dark mode on the employee side (2026-12-02)
+
+- daisyUI theme `kbz-dark` (WCAG AA measured), dark header, dark tints; follows the device until the sun/moon
+  button in the header is used (login included), remembered per device; applied in `<head>` without a flash.
+- Offline page follows the choice; service-worker cache `jedalen-v4`.
+- Tests: `tests/Feature/Employee/DarkModeTest.php` (7). Checked in Chromium at 360 / 1280 px (toggle, persistence
+  after login, device setting, offline page).
+- Deploy: `bash deploy/update.sh` (assets only; no migration).
+
