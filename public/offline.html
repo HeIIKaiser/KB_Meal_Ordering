@@ -4,11 +4,21 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#047857">
+    <script>
+        (function () {
+            var mode = null;
+            try { mode = localStorage.getItem('kbz-theme'); } catch (e) {}
+            if (!mode) mode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            if (mode === 'dark') document.documentElement.setAttribute('data-theme', 'kbz-dark');
+        })();
+    </script>
     <title>Ste offline</title>
     <style>
         /* Matches the employee app's "kbz" theme (daisyUI card/btn look) without the built CSS:
            this page is cached by the service worker and must work offline on its own. */
         :root { --primary: #047857; --primary-content: #fff; --base-100: #fff; --base-200: #f5f5f4; --base-content: #1c1917; --neutral: #44403c; }
+        /* same dark colours as the app (theme "kbz-dark"); chosen by the script below */
+        :root[data-theme="kbz-dark"] { color-scheme: dark; --primary: #34d399; --primary-content: #022c22; --base-100: #1c1917; --base-200: #0c0a09; --base-content: #f5f5f4; --neutral: #a8a29e; }
         body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: var(--base-200); color: var(--base-content); margin: 0; display: grid; place-items: center; min-height: 100vh; text-align: center; padding: 1.5rem; box-sizing: border-box; }
         main { background: var(--base-100); border-radius: 1rem; padding: 1.75rem 1.5rem; box-shadow: 0 1px 2px rgba(0,0,0,.08); max-width: 24rem; width: 100%; box-sizing: border-box; }
         img { border-radius: 1rem; }

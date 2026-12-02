@@ -266,7 +266,7 @@ Roman approved the plan, with answers 1–2 below.
    - No daisyUI JS, no CDN, no web fonts; the CSP is unchanged.
    - `include:` limits daisyUI to the components the employee screens use. Without it, Tailwind's scan of all views
      pulled in unused components through common words like "menu" or "table".
-2. **One light theme `kbz`** in `app.css`, colours in hex (not oklch) for old phones. Light tints are pre-mixed hex
+2. **One light theme `kbz`** (a dark theme `kbz-dark` was added on 2026-12-02, see below) in `app.css`, colours in hex (not oklch) for old phones. Light tints are pre-mixed hex
    tokens (`primary-soft`, `success-soft`, …) instead of `bg-primary/10` or daisyUI `*-soft`: without `color-mix()`
    (Chrome < 111, Safari < 16.2) those fall back to the full colour behind dark text.
 3. **WCAG AA, all measured:**
@@ -415,6 +415,27 @@ the one who notices.
 - **OPEN — the kitchen's own weekly menu file:** they may be uploading their own layout (dates as column headers).
   Not guessed; waiting for a sample from Roman, then it becomes an additional layout in a follow-up.
 
+## Design decisions — dark mode on the employee side (2026-12-02)
+
+Roman asked for a dark mode with a sun/moon switch reachable from the login screen on phone and PC.
+
+- **Theme `kbz-dark`** next to `kbz` in `resources/css/app.css` (hex, stone/emerald). The pre-mixed tints
+  (`primary-soft`, …) and the new header tokens (`header`, `header-content`, `header-active`) get dark values under
+  `[data-theme="kbz-dark"]`, so the views use the same class names in both modes. The header is a dark bar in dark
+  mode (a bright green bar would glare); primary turns emerald-400 with dark text.
+- **Contrast (WCAG AA, measured):** text on cards 16:1, on page 18:1; primary as text 9.1:1; dark text on primary
+  7.9:1; secondary (today) 11.5:1, on the today chip 8.1:1; secondary text (neutral) 6.9:1, on its badge 6.0:1;
+  success badge 7.6:1; error text 6.3:1 (5.9:1 on its tint); black on error/accent/warning 7.6 / 12.6 / 9.8:1;
+  header active 8.9:1; text on the amber/green tints 13:1.
+- **Which mode:** the choice of this device (`localStorage` key `kbz-theme`, set by the button) — otherwise the
+  device setting (`prefers-color-scheme`), followed live. Applied by a small inline script in `<head>` before the
+  CSS, so there is no white flash; the same script handles the button (event delegation, so it also works after
+  Livewire re-renders) and switches `theme-color`. No cookie, nothing on the server, CSP unchanged.
+- **Button:** in the header's right corner on every employee page (login included), 44 × 44 px, moon in light mode,
+  sun in dark mode, Slovak `aria-label` „Prepnúť na tmavý / svetlý režim“.
+- **Offline page** follows the same choice; service-worker cache bumped to `jedalen-v4`.
+- Admin (Filament has its own dark mode), kitchen/print views and access slips are unchanged.
+
 ## Decisions by Roman
 
 - **2026-11-09 — Staff 2FA is optional.** Users can enable TOTP in their Filament profile; it is not enforced on first login and there are no prompts. (Brief §5 said "email + password + 2FA" — relaxed because most staff can't handle authenticator apps.)
@@ -475,3 +496,5 @@ the one who notices.
 - **2026-12-01 — Weekend orders close on Friday** (Roman, plan approved). Saturday/Sunday (and extra non-working
   dates from the settings) close on the last working day before them at the slot's time; kitchen prints Fri–Sun at
   once. Import crash on date header cells fixed. **OPEN:** sample of the kitchen's own weekly menu file.
+- **2026-12-02 — Dark mode for the employee side** with a sun/moon button in the header (login included); follows the
+  device until switched, remembered per device. See "Design decisions — dark mode on the employee side".
